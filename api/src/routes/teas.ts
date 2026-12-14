@@ -17,3 +17,11 @@ teas.get('/:id', async (req, res) => {
   if (!tea) return res.status(404).json({ error: 'tea_not_found' });
   res.json({ data: { ...tea, recipe: BREWING_PRESETS[tea.style] } });
 });
+
+// POST /v1/teas/:id/steep-timer — start a server-side steep timer for one tea
+teas.post('/:id/steep-timer', async (req, res) => {
+  const tea = (await listTeas()).find(t => t.id === req.params.id);
+  if (!tea) return res.status(404).json({ error: 'tea_not_found' });
+  const seconds = BREWING_PRESETS[tea.style].firstSteepSeconds;
+  res.status(201).json({ data: { teaId: tea.id, seconds, startedAt: new Date().toISOString() } });
+});
